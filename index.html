@@ -742,48 +742,28 @@
     ];
 
     function App() {
-      // PESTAÑAS: 'leyes' -> 'diccionario' -> 'escaner'
+      // PESTAÑAS: 'quees' -> 'leyes' -> 'diccionario'
       const [tab, setTab] = useState('leyes');
-
-      // Estado del Escáner
-      const [paso, setPaso] = useState(1);
-      const [sintoma, setSintoma] = useState('');
-      const [tiempo, setTiempo] = useState('1 a 6 meses');
-      const [intensidad, setIntensidad] = useState(7);
-      const [evento, setEvento] = useState('');
-      const [sensacion, setSensacion] = useState('Impotencia / No poder actuar');
-      const [repetitivo, setRepetitivo] = useState('Sí');
-      const [compromiso, setCompromiso] = useState(8);
 
       // Estado del Diccionario
       const [busqueda, setBusqueda] = useState('');
       const [capaFiltro, setCapaFiltro] = useState('TODAS');
+      const [letraFiltro, setLetraFiltro] = useState('TODAS');
       const [paginaActual, setPaginaActual] = useState(1);
       const itemsPorPagina = 10;
 
-      const PHONE_NUMBER = "56990229732";
       const WEBSITE_URL = "https://caminoalinconsciente.cl/";
 
-      // Persistencia en LocalStorage
-      useEffect(() => {
-        const savedSintoma = localStorage.getItem('camino_sintoma');
-        if (savedSintoma) setSintoma(savedSintoma);
-      }, []);
+      // Contacto directo por WhatsApp (mismo número del escáner)
+      const PHONE_NUMBER = "56990229732";
+      const WHATSAPP_MSG = "Hola Mario, he estado revisando el portal de biodescodificación y tengo una consulta....";
+      const WHATSAPP_URL = `https://wa.me/${PHONE_NUMBER}?text=${encodeURIComponent(WHATSAPP_MSG)}`;
 
-      useEffect(() => {
-        localStorage.setItem('camino_sintoma', sintoma);
-      }, [sintoma]);
+      // Normaliza el nombre (sin acentos) para comparar la letra inicial
+      const quitarAcentos = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
-      const receptividad = useMemo(() => {
-        let score = 40;
-        if (parseInt(intensidad) > 6) score += 20;
-        if (evento.length > 10) score += 20;
-        if (parseInt(compromiso) > 7) score += 20;
-        return Math.min(score, 100);
-      }, [intensidad, evento, compromiso]);
-
-      // Filtro del Diccionario A-Z
-      const listaFiltrada = useMemo(() => {
+      // Filtro del Diccionario: texto + capa -> listaBase; letra inicial -> listaFiltrada
+      const listaBase = useMemo(() => {
         return BANCO_PES.filter(item => {
           const coincideTexto = item.nombre.toLowerCase().includes(busqueda.toLowerCase()) || 
                                 item.conflicto.toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -795,33 +775,22 @@
         });
       }, [busqueda, capaFiltro]);
 
+      // Letras A-Z que tienen al menos una enfermedad en la lista actual
+      const letrasDisponibles = useMemo(() => {
+        const letras = new Set(listaBase.map(item => quitarAcentos(item.nombre).charAt(0)));
+        return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(letra => letras.has(letra));
+      }, [listaBase]);
+
+      const listaFiltrada = useMemo(() => {
+        if (letraFiltro === 'TODAS') return listaBase;
+        return listaBase.filter(item => quitarAcentos(item.nombre).charAt(0) === letraFiltro);
+      }, [listaBase, letraFiltro]);
+
       const totalPaginas = Math.ceil(listaFiltrada.length / itemsPorPagina) || 1;
       const itemsPaginados = useMemo(() => {
         const inicio = (paginaActual - 1) * itemsPorPagina;
         return listaFiltrada.slice(inicio, inicio + itemsPorPagina);
       }, [listaFiltrada, paginaActual]);
-
-      const evaluarEnEscaner = (nombreSintoma) => {
-        setSintoma(nombreSintoma);
-        setTab('escaner');
-        setPaso(1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
-      const enviarWhatsApp = () => {
-        const text = `*FICHA DE ESCÁNER BIOEMOCIONAL - CAMINO AL INCONSCIENTE*%0A%0A` +
-          `*1. Síntoma / Conflicto:* ${sintoma || 'No especificado'}%0A` +
-          `*2. Duración:* ${tiempo}%0A` +
-          `*3. Nivel de Estrés:* ${intensidad}/10%0A` +
-          `*4. Evento / Bioshock:* ${evento || 'No detallado'}%0A` +
-          `*5. Sentimiento Predominante:* ${sensacion}%0A` +
-          `*6. Patrón Repetitivo:* ${repetitivo}%0A` +
-          `*7. Compromiso de Cambio:* ${compromiso}/10%0A` +
-          `*8. Índice de Receptividad:* ${receptividad}%25%0A%0A` +
-          `Hola Mario, he completado mi Escáner Bioemocional en el portal y deseo coordinar mi sesión privada 1 a 1.`;
-        
-        window.open(`https://wa.me/${PHONE_NUMBER}?text=${text}`, '_blank');
-      };
 
       return (
         <div className="max-w-4xl mx-auto px-4 py-8">
@@ -833,16 +802,18 @@
             </a>
           </header>
 
-          {/* Navegación Principal: PRIMERO el botón hacia el Sitio Web con la pregunta solicitada */}
+          {/* Navegación Principal: Pestañas + WhatsApp + enlace al sitio web (último botón) */}
           <div className="flex flex-wrap justify-center mb-8 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 max-w-3xl mx-auto shadow-lg gap-1.5">
-            <a
-              href={WEBSITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 min-w-[170px] py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-slate-700 shadow-md font-bold text-center"
+            <button
+              onClick={() => setTab('quees')}
+              className={`flex-1 min-w-[170px] py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 ${
+                tab === 'quees'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
               <span>❓</span> ¿Qué es la biodescodificación?
-            </a>
+            </button>
             <button
               onClick={() => setTab('leyes')}
               className={`flex-1 min-w-[110px] sm:min-w-[120px] py-3 px-2 sm:px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 ${
@@ -863,33 +834,88 @@
             >
               <span>📖</span> Diccionario
             </button>
-            <button
-              onClick={() => setTab('escaner')}
-              className={`flex-1 min-w-[110px] sm:min-w-[120px] py-3 px-2 sm:px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 ${
-                tab === 'escaner'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 min-w-[140px] sm:min-w-[150px] py-3 px-2 sm:px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 border border-emerald-400 shadow-md shadow-emerald-500/20 font-bold text-center"
             >
-              <span>✨</span> Escáner
-            </button>
+              <span>💬</span> Consulta con Mario
+            </a>
+            <a
+              href={WEBSITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 min-w-[180px] py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-slate-700 shadow-md font-bold text-center"
+            >
+              <span>🌐</span> Quiero visitar CAMINO AL INCONSCIENTE
+            </a>
           </div>
+
+          {/* PESTAÑA: ¿QUÉ ES LA BIODESCODIFICACIÓN? */}
+          {tab === 'quees' && (
+            <div className="space-y-6">
+              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
+                <span className="text-xs font-bold tracking-widest text-amber-400/90 uppercase block">
+                  Comprender el síntoma desde una nueva perspectiva
+                </span>
+                <h2 className="text-2xl font-cinzel font-bold text-amber-400">
+                  ¿Qué es la Biodescodificación?
+                </h2>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Cada síntoma, diagnóstico o experiencia personal puede explorarse desde la biodescodificación, relacionando la vivencia de la persona con sus emociones, su historia y la manera en que ha experimentado determinadas situaciones.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  A través de este enfoque, trabajamos con el síntoma o diagnóstico que la persona desea comprender, explorando su contexto, los acontecimientos significativos de su historia y los conflictos emocionales que podrían estar relacionados con su experiencia.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  El proceso integra la exploración de las vivencias personales, la identificación de patrones emocionales y creencias, y el estudio del órgano o tejido implicado desde el marco de las 5 Leyes Biológicas.
+                </p>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
+                <h3 className="text-xl font-cinzel font-bold text-amber-400">
+                  ¿Cómo se aplica la biodescodificación?
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  El trabajo se desarrolla a partir de los casos, síntomas, diagnósticos o situaciones que cada persona presenta. Mediante una exploración ordenada, se busca comprender los distintos elementos que forman parte de su experiencia. Durante el proceso se trabaja en:
+                </p>
+                <div className="space-y-3">
+                  {[
+                    { t: "Exploración del caso", d: "Conocer el síntoma o diagnóstico, su contexto y los antecedentes relevantes de la persona." },
+                    { t: "Identificación de vivencias significativas", d: "Explorar acontecimientos, relaciones y experiencias emocionales que puedan tener relevancia para la persona." },
+                    { t: "Análisis emocional", d: "Reconocer emociones, patrones de comportamiento y creencias que influyen en su manera de interpretar y afrontar determinadas situaciones." },
+                    { t: "Estudio desde las 5 Leyes Biológicas", d: "Revisar, dentro de este modelo, el órgano o tejido implicado, la capa embrionaria, las fases descritas y el sentido biológico propuesto para el caso." },
+                    { t: "Integración y toma de conciencia", d: "Relacionar los elementos explorados para favorecer una mayor comprensión de la propia historia y de las formas de afrontar los conflictos personales." }
+                  ].map((paso, i) => (
+                    <div key={i} className="bg-slate-950/70 border border-slate-800/60 rounded-xl p-4">
+                      <p className="text-sm font-bold text-amber-300">{paso.t}</p>
+                      <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">{paso.d}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
+                <h3 className="text-xl font-cinzel font-bold text-amber-400">
+                  Un espacio de exploración y aprendizaje
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  Este proceso está dirigido a personas que desean profundizar en la comprensión de sus experiencias, así como a terapeutas, acompañantes y estudiantes interesados en conocer la aplicación de la biodescodificación al análisis de casos.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  El objetivo es ofrecer una metodología de exploración que permita abordar cada caso con estructura, profundidad y atención a sus particularidades, facilitando la identificación de patrones emocionales y nuevas perspectivas para afrontar la vida cotidiana.
+                </p>
+                <p className="text-xs text-slate-400 italic leading-relaxed border-t border-slate-800 pt-3">
+                  La biodescodificación se plantea como un enfoque complementario de exploración personal y no sustituye el diagnóstico, el tratamiento ni el seguimiento de los profesionales de la salud.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* PESTAÑA 1: LAS 5 LEYES BIOLÓGICAS */}
           {tab === 'leyes' && (
             <div className="space-y-6">
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
-                <span className="text-xs font-bold tracking-widest text-amber-400/90 uppercase block">
-                  Fundamento Científico y Biológico
-                </span>
-                <h2 className="text-2xl font-cinzel font-bold text-amber-400">
-                  ¿Cómo Usamos las 5 Leyes Biológicas en Biodescodificación?
-                </h2>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Las 5 Leyes Biológicas demuestran que lo que llamamos "enfermedad" no es un error de la naturaleza ni una falla azarosa de tu cuerpo, sino un <strong className="text-amber-300">Programa Biológico Especial con Pleno Sentido Adaptativo</strong>. En nuestras sesiones privadas aplicamos estas leyes para descifrar el mensaje inconsciente de tu biología.
-                </p>
-              </div>
-
               <div className="space-y-4">
                 {LEYES_BIOLOGICAS_DATOS.map((ley, idx) => (
                   <div key={idx} className="bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-6 space-y-3 transition-all">
@@ -911,34 +937,10 @@
                       "{ley.enunciado}"
                     </p>
 
-                    <div className="pt-2">
-                      <strong className="text-xs font-bold text-amber-400/90 uppercase tracking-wider block mb-1">
-                        👉 Aplicación Práctica en la Sesión:
-                      </strong>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        {ley.aplicacion}
-                      </p>
-                    </div>
                   </div>
                 ))}
               </div>
 
-              <div className="bg-slate-950 border border-amber-500/30 rounded-2xl p-6 sm:p-8 text-center space-y-4 shadow-xl">
-                <h3 className="text-xl font-cinzel font-bold text-amber-400">
-                  Comprender la Lógica de Tu Cuerpo es el Primer Paso para Sanar
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-                  Al entender la Ley Biológica que sostiene tu síntoma, el miedo al diagnóstico desaparece y puedes iniciar un proceso profundo de transformación.
-                </p>
-                <div className="pt-2">
-                  <button
-                    onClick={() => setTab('escaner')}
-                    className="px-6 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-xs sm:text-sm shadow-lg transition-all"
-                  >
-                    Escanear Mi Síntoma Ahora →
-                  </button>
-                </div>
-              </div>
             </div>
           )}
 
@@ -951,9 +953,6 @@
                   <h2 className="text-xl font-cinzel font-bold text-amber-400">
                     Diccionario PES Completo ({BANCO_PES.length} Enfermedades)
                   </h2>
-                  <span className="text-xs text-slate-400 bg-slate-950 px-3 py-1 rounded-lg border border-slate-800">
-                    Basado en "El Diccionario Prohibido del Cuerpo"
-                  </span>
                 </div>
 
                 <div>
@@ -980,6 +979,37 @@
                       {capa}
                     </button>
                   ))}
+                </div>
+
+                <div className="pt-3 border-t border-slate-800">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <button
+                      onClick={() => { setLetraFiltro('TODAS'); setPaginaActual(1); }}
+                      className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold tracking-wide transition-all ${
+                        letraFiltro === 'TODAS'
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                      }`}
+                    >
+                      Todas las letras
+                    </button>
+                    {letrasDisponibles.map((letra) => (
+                      <button
+                        key={letra}
+                        onClick={() => { setLetraFiltro(letra); setPaginaActual(1); }}
+                        className={`w-7 h-7 rounded-md text-xs font-bold transition-all ${
+                          letraFiltro === letra
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'bg-slate-800 text-slate-300 hover:bg-amber-500/30 hover:text-amber-300'
+                        }`}
+                      >
+                        {letra}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-2">
+                    Accede por la letra inicial de la enfermedad · {letrasDisponibles.length} letras con resultados
+                  </p>
                 </div>
               </div>
 
@@ -1013,14 +1043,6 @@
                         </p>
                       </div>
 
-                      <div className="pt-4 mt-2 border-t border-slate-800/80">
-                        <button
-                          onClick={() => evaluarEnEscaner(item.nombre)}
-                          className="w-full py-2.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2"
-                        >
-                          Evaluar en Escáner Bioemocional →
-                        </button>
-                      </div>
                     </div>
                   ))}
                 </div>
@@ -1050,239 +1072,6 @@
                     className="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs font-semibold disabled:opacity-40 hover:border-amber-500/50"
                   >
                     Siguiente
-                  </button>
-                </div>
-              )}
-
-            </div>
-          )}
-
-          {/* PESTAÑA 3: ESCÁNER BIOEMOCIONAL */}
-          {tab === 'escaner' && (
-            <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
-              
-              <div className="mb-8">
-                <div className="flex justify-between text-xs font-semibold text-amber-400/80 uppercase tracking-widest mb-2">
-                  <span>Paso {paso} de 4</span>
-                  <span>{paso * 25}% Completado</span>
-                </div>
-                <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                  <div 
-                    className="bg-gradient-to-r from-amber-500 to-yellow-300 h-full transition-all duration-500 ease-out"
-                    style={{ width: `${paso * 25}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {paso === 1 && (
-                <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                    <span className="text-amber-400">1.</span> Identificación del Síntoma o Conflicto
-                  </h2>
-                  <p className="text-sm text-slate-400">
-                    Escribe el síntoma físico, molestia u obstáculo emocional que deseas comprender.
-                  </p>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
-                      Síntoma o Situación de Estrés
-                    </label>
-                    <input
-                      type="text"
-                      value={sintoma}
-                      onChange={(e) => setSintoma(e.target.value)}
-                      placeholder="Ej: Colon irritable, migraña, dificultad económica..."
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-slate-100 focus:outline-none focus:border-amber-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
-                      ¿Hace cuánto tiempo se manifiesta?
-                    </label>
-                    <select
-                      value={tiempo}
-                      onChange={(e) => setTiempo(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-slate-100 focus:outline-none focus:border-amber-500"
-                    >
-                      <option>Menos de 1 mes</option>
-                      <option>1 a 6 meses</option>
-                      <option>6 meses a 2 años</option>
-                      <option>Más de 2 años (crónico)</option>
-                    </select>
-                  </div>
-
-                  <button
-                    disabled={!sintoma.trim()}
-                    onClick={() => setPaso(2)}
-                    className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Siguiente Paso →
-                  </button>
-                </div>
-              )}
-
-              {paso === 2 && (
-                <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                    <span className="text-amber-400">2.</span> Intensidad del Estrés e Impacto
-                  </h2>
-                  
-                  <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <label className="text-xs font-medium text-slate-300 uppercase tracking-wider">
-                        Nivel de estrés de 1 a 10
-                      </label>
-                      <span className="text-amber-400 font-bold text-lg">{intensidad}/10</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="1"
-                      max="10"
-                      value={intensidad}
-                      onChange={(e) => setIntensidad(e.target.value)}
-                      className="w-full accent-amber-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
-                      ¿Qué ocurrió cuando comenzó o empeoró el síntoma? (Bioshock)
-                    </label>
-                    <textarea
-                      value={evento}
-                      onChange={(e) => setEvento(e.target.value)}
-                      rows="3"
-                      placeholder="Describe brevemente el evento imprevisto o la emoción no expresada..."
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-amber-500"
-                    ></textarea>
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => setPaso(1)}
-                      className="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl"
-                    >
-                      ← Atrás
-                    </button>
-                    <button
-                      onClick={() => setPaso(3)}
-                      className="flex-2 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl px-8"
-                    >
-                      Siguiente Paso →
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {paso === 3 && (
-                <div className="space-y-6">
-                  <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
-                    <span className="text-amber-400">3.</span> Vivencia Emocional e Inconsciente
-                  </h2>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
-                      Sentimiento predominante inconsciente
-                    </label>
-                    <select
-                      value={sensacion}
-                      onChange={(e) => setSensacion(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3.5 text-slate-100 focus:outline-none focus:border-amber-500"
-                    >
-                      <option>Impotencia / No poder actuar</option>
-                      <option>Miedo o amenaza en el territorio</option>
-                      <option>Desvalorización personal</option>
-                      <option>Separación / Pérdida de contacto</option>
-                      <option>Situación sucia o indigerible</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
-                      ¿Sientes que este patrón se ha repetido en tu historia personal o familiar?
-                    </label>
-                    <div className="flex gap-4">
-                      {['Sí', 'No', 'No estoy seguro/a'].map((op) => (
-                        <button
-                          key={op}
-                          type="button"
-                          onClick={() => setRepetitivo(op)}
-                          className={`flex-1 py-3 rounded-xl border text-sm font-semibold transition-all ${
-                            repetitivo === op
-                              ? 'border-amber-500 bg-amber-500/10 text-amber-400'
-                              : 'border-slate-800 bg-slate-950 text-slate-400'
-                          }`}
-                        >
-                          {op}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4">
-                    <button
-                      onClick={() => setPaso(2)}
-                      className="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl"
-                    >
-                      ← Atrás
-                    </button>
-                    <button
-                      onClick={() => setPaso(4)}
-                      className="flex-2 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl px-8"
-                    >
-                      Ver Diagnóstico Bioemocional →
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {paso === 4 && (
-                <div className="space-y-6 text-center">
-                  <div className="inline-block p-4 bg-amber-500/10 rounded-full text-amber-400 mb-2">
-                    <span className="text-4xl">✨</span>
-                  </div>
-
-                  <h2 className="text-2xl font-cinzel font-bold text-amber-400">
-                    Escaneo Bioemocional Completado
-                  </h2>
-
-                  <div className="bg-slate-950 border border-amber-500/30 rounded-2xl p-6 text-left space-y-4">
-                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                      <span className="text-slate-400 text-sm">Índice de Receptividad Bioemocional</span>
-                      <span className="text-2xl font-bold text-amber-400">{receptividad}%</span>
-                    </div>
-
-                    <div className="space-y-2 text-sm text-slate-300">
-                      <p><strong className="text-slate-100">Síntoma:</strong> {sintoma}</p>
-                      <p><strong className="text-slate-100">Tiempo:</strong> {tiempo}</p>
-                      <p><strong className="text-slate-100">Nivel de Estrés:</strong> {intensidad}/10</p>
-                      <p><strong className="text-slate-100">Vivencia:</strong> {sensacion}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-4 pt-2">
-                    <button
-                      onClick={enviarWhatsApp}
-                      className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>💬</span> Enviar Ficha por WhatsApp
-                    </button>
-
-                    <a
-                      href={WEBSITE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl transition-all flex items-center justify-center gap-2 border border-slate-700"
-                    >
-                      <span>❓</span> ¿Qué es la biodescodificación?
-                    </a>
-                  </div>
-
-                  <button
-                    onClick={() => setPaso(1)}
-                    className="text-xs text-slate-500 hover:text-slate-400 underline pt-4 block mx-auto"
-                  >
-                    Realizar otro Escaneo
                   </button>
                 </div>
               )}
