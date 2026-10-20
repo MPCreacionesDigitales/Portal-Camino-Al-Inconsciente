@@ -64,79 +64,6 @@
   <script type="text/babel">
     const { useState, useMemo, useEffect } = React;
 
-    // Logo Oficial de Camino Al Inconsciente
-    function CaminoLogo({ className = "w-full max-w-sm" }) {
-      return (
-        <div className={`flex flex-col items-center text-center justify-center p-2 ${className}`}>
-          <svg viewBox="0 0 500 450" className="w-full h-auto drop-shadow-[0_0_20px_rgba(234,179,8,0.25)]" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#fff" stopOpacity="1"/>
-                <stop offset="30%" stopColor="#fbbf24" stopOpacity="0.8"/>
-                <stop offset="70%" stopColor="#d97706" stopOpacity="0.3"/>
-                <stop offset="100%" stopColor="#000" stopOpacity="0"/>
-              </radialGradient>
-              
-              <linearGradient id="pathGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#b45309" />
-                <stop offset="40%" stopColor="#f59e0b" />
-                <stop offset="80%" stopColor="#fef08a" />
-                <stop offset="100%" stopColor="#ffffff" />
-              </linearGradient>
-
-              <linearGradient id="goldTextGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="50%" stopColor="#eab308" />
-                <stop offset="100%" stopColor="#ca8a04" />
-              </linearGradient>
-            </defs>
-
-            <circle cx="250" cy="110" r="90" fill="url(#starGlow)"/>
-            <circle cx="250" cy="150" r="115" fill="none" stroke="#d97706" strokeWidth="2" strokeDasharray="4 2" opacity="0.6"/>
-            <circle cx="250" cy="150" r="110" fill="none" stroke="#f59e0b" strokeWidth="2" opacity="0.8"/>
-
-            <g transform="translate(250, 60)">
-              <polygon points="0,-25 5,-5 25,0 5,5 0,25 -5,5 -25,0 -5,-5" fill="#ffffff" />
-              <polygon points="0,-15 3,-3 15,0 3,3 0,15 -3,3 -15,0 -3,-3" fill="#fef08a" />
-            </g>
-
-            <path d="M160 210 L180 180 L195 220 L175 235 Z" fill="#1e293b" stroke="#d97706" strokeWidth="1.5" />
-            <path d="M140 230 L165 195 L180 240 L150 250 Z" fill="#0f172a" stroke="#b45309" strokeWidth="1" />
-            <path d="M340 210 L320 180 L305 220 L325 235 Z" fill="#1e293b" stroke="#d97706" strokeWidth="1.5" />
-            <path d="M360 230 L335 195 L320 240 L350 250 Z" fill="#0f172a" stroke="#b45309" strokeWidth="1" />
-
-            <path d="M 220 250 Q 250 220 235 180 Q 225 150 250 60 Q 255 150 265 180 Q 250 220 280 250 Z" fill="url(#pathGrad)" />
-
-            <g transform="translate(242, 110)">
-              <circle cx="8" cy="0" r="6" fill="#0b0f19" stroke="#fef08a" strokeWidth="1.5"/>
-              <path d="M8 6 L12 25 L18 42 M8 12 L0 25 M8 12 L18 20 M12 25 L4 42" fill="none" stroke="#0b0f19" strokeWidth="4" strokeLinecap="round"/>
-              <path d="M8 6 L12 25 L18 42 M8 12 L0 25 M8 12 L18 20 M12 25 L4 42" fill="none" stroke="#fef08a" strokeWidth="2" strokeLinecap="round"/>
-            </g>
-
-            <text x="250" y="295" textAnchor="middle" fill="url(#goldTextGrad)" fontFamily="Cinzel, serif" fontSize="28" fontWeight="bold" letterSpacing="4">
-              CAMINO AL
-            </text>
-
-            <text x="250" y="340" textAnchor="middle" fill="#fef08a" fontFamily="Cinzel, serif" fontSize="40" fontWeight="bold" letterSpacing="6">
-              INCONSCIENTE
-            </text>
-
-            <line x1="80" y1="362" x2="190" y2="362" stroke="#d97706" strokeWidth="1.5"/>
-            <circle cx="250" cy="362" r="3" fill="#fef08a"/>
-            <line x1="310" y1="362" x2="420" y2="362" stroke="#d97706" strokeWidth="1.5"/>
-
-            <text x="250" y="380" textAnchor="middle" fill="#fef08a" fontFamily="Cinzel, serif" fontSize="16" letterSpacing="8">
-              BIODESCODIFICACIÓN
-            </text>
-
-            <text x="250" y="415" textAnchor="middle" fill="#94a3b8" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="11" letterSpacing="3">
-              ROMPE TUS LÍMITES. TRANSFORMA TU VIDA.
-            </text>
-          </svg>
-        </div>
-      );
-    }
-
     // BASE DE DATOS COMPLETA EXTRAÍDA DEL DICCIONARIO PROHIBIDO DEL CUERPO (A-Z)
     const BANCO_PES = [
       // A
@@ -742,7 +669,7 @@
     ];
 
     function App() {
-      // PESTAÑAS: 'quees' -> 'leyes' -> 'diccionario'
+      // PESTAÑAS: 'leyes' -> 'diccionario'
       const [tab, setTab] = useState('leyes');
 
       // Estado del Diccionario
@@ -795,26 +722,10 @@
       return (
         <div className="max-w-4xl mx-auto px-4 py-8">
           
-          {/* Header con el Logo Oficial */}
-          <header className="mb-8 flex flex-col items-center">
-            <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" className="transition-transform hover:scale-105">
-              <CaminoLogo className="w-full max-w-md" />
-            </a>
-          </header>
 
           {/* Navegación Principal: Pestañas + WhatsApp + enlace al sitio web (último botón) */}
           <div className="flex flex-wrap justify-center mb-8 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800 max-w-3xl mx-auto shadow-lg gap-1.5">
-            <button
-              onClick={() => setTab('quees')}
-              className={`flex-1 min-w-[170px] py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 ${
-                tab === 'quees'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/20 font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <span>❓</span> ¿Qué es la biodescodificación?
-            </button>
-            <button
+                        <button
               onClick={() => setTab('leyes')}
               className={`flex-1 min-w-[110px] sm:min-w-[120px] py-3 px-2 sm:px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 ${
                 tab === 'leyes'
@@ -848,70 +759,9 @@
               rel="noopener noreferrer"
               className="flex-1 min-w-[180px] py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-slate-700 shadow-md font-bold text-center"
             >
-              <span>🌐</span> Quiero visitar CAMINO AL INCONSCIENTE
+              <span>🌐</span> Biodescodificación - Camino Al Inconsciente
             </a>
           </div>
-
-          {/* PESTAÑA: ¿QUÉ ES LA BIODESCODIFICACIÓN? */}
-          {tab === 'quees' && (
-            <div className="space-y-6">
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
-                <span className="text-xs font-bold tracking-widest text-amber-400/90 uppercase block">
-                  Comprender el síntoma desde una nueva perspectiva
-                </span>
-                <h2 className="text-2xl font-cinzel font-bold text-amber-400">
-                  ¿Qué es la Biodescodificación?
-                </h2>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Cada síntoma, diagnóstico o experiencia personal puede explorarse desde la biodescodificación, relacionando la vivencia de la persona con sus emociones, su historia y la manera en que ha experimentado determinadas situaciones.
-                </p>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  A través de este enfoque, trabajamos con el síntoma o diagnóstico que la persona desea comprender, explorando su contexto, los acontecimientos significativos de su historia y los conflictos emocionales que podrían estar relacionados con su experiencia.
-                </p>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  El proceso integra la exploración de las vivencias personales, la identificación de patrones emocionales y creencias, y el estudio del órgano o tejido implicado desde el marco de las 5 Leyes Biológicas.
-                </p>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
-                <h3 className="text-xl font-cinzel font-bold text-amber-400">
-                  ¿Cómo se aplica la biodescodificación?
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  El trabajo se desarrolla a partir de los casos, síntomas, diagnósticos o situaciones que cada persona presenta. Mediante una exploración ordenada, se busca comprender los distintos elementos que forman parte de su experiencia. Durante el proceso se trabaja en:
-                </p>
-                <div className="space-y-3">
-                  {[
-                    { t: "Exploración del caso", d: "Conocer el síntoma o diagnóstico, su contexto y los antecedentes relevantes de la persona." },
-                    { t: "Identificación de vivencias significativas", d: "Explorar acontecimientos, relaciones y experiencias emocionales que puedan tener relevancia para la persona." },
-                    { t: "Análisis emocional", d: "Reconocer emociones, patrones de comportamiento y creencias que influyen en su manera de interpretar y afrontar determinadas situaciones." },
-                    { t: "Estudio desde las 5 Leyes Biológicas", d: "Revisar, dentro de este modelo, el órgano o tejido implicado, la capa embrionaria, las fases descritas y el sentido biológico propuesto para el caso." },
-                    { t: "Integración y toma de conciencia", d: "Relacionar los elementos explorados para favorecer una mayor comprensión de la propia historia y de las formas de afrontar los conflictos personales." }
-                  ].map((paso, i) => (
-                    <div key={i} className="bg-slate-950/70 border border-slate-800/60 rounded-xl p-4">
-                      <p className="text-sm font-bold text-amber-300">{paso.t}</p>
-                      <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">{paso.d}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-sm space-y-4">
-                <h3 className="text-xl font-cinzel font-bold text-amber-400">
-                  Un espacio de exploración y aprendizaje
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Este proceso está dirigido a personas que desean profundizar en la comprensión de sus experiencias, así como a terapeutas, acompañantes y estudiantes interesados en conocer la aplicación de la biodescodificación al análisis de casos.
-                </p>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  El objetivo es ofrecer una metodología de exploración que permita abordar cada caso con estructura, profundidad y atención a sus particularidades, facilitando la identificación de patrones emocionales y nuevas perspectivas para afrontar la vida cotidiana.
-                </p>
-                <p className="text-xs text-slate-400 italic leading-relaxed border-t border-slate-800 pt-3">
-                  La biodescodificación se plantea como un enfoque complementario de exploración personal y no sustituye el diagnóstico, el tratamiento ni el seguimiento de los profesionales de la salud.
-                </p>
-              </div>
-            </div>
-          )}
 
           {/* PESTAÑA 1: LAS 5 LEYES BIOLÓGICAS */}
           {tab === 'leyes' && (
@@ -1081,7 +931,6 @@
 
           {/* Footer Corporativo */}
           <footer className="mt-16 text-center border-t border-slate-800/80 pt-8 pb-4">
-            <CaminoLogo className="w-full max-w-xs mx-auto mb-4 opacity-80" />
             <p className="text-xs text-slate-500">
               © {new Date().getFullYear()} Camino Al Inconsciente - Mario Paredes. Todos los derechos reservados.
             </p>
